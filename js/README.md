@@ -123,6 +123,8 @@ The job uses the GitHub `deploy` environment:
 
 The workflow writes these into `settings.json`; the OAuth redirect is `https://<CUSTOM_DOMAIN>/`. The Bungie values ship in the browser bundle regardless; secrets only keep them out of logs. Register that redirect and the `https://<CUSTOM_DOMAIN>` origin with the Bungie application.
 
+The repository adds no analytics or tracking, but a host can inject its own scripts. For example, Cloudflare Web Analytics adds a `static.cloudflareinsights.com` beacon when it is enabled for the site or zone; turn it off in the Cloudflare dashboard if that is unwanted.
+
 Wrangler creates the custom domain's DNS record and certificate. A manually created DNS record for the same hostname blocks this, so delete it before the first deploy. Old `/js/…` URLs redirect to the root ([`public/_redirects`](public/_redirects)).
 
 To deploy from a local checkout instead, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment (or run `npx wrangler login`) and run `npm run deploy -- --domain <hostname>`. That uses the local `settings.json`.

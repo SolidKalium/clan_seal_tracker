@@ -2,6 +2,11 @@
 
 ## TODO list
 
+**Sign in:**
+- Persistent login: check it renews silently after an hour and still works the next day. Bungie's docs do not say whether refresh tokens rotate on use or whether 90 days is fixed; the code handles both.
+  - This isn't working
+- It might not be possible due to the redirect, but it would be nice if the site didn't need a reload on auth. Maybe by using a temporary second tab if allowed?
+
 **Layout cleanup:**
 - Review other parts of the layout, such as the tables
 - CSS (after components settle)
@@ -14,9 +19,6 @@
   - Bundle size check
   - `rows` still rebuilds every player when one profile arrives. A per-player cache keyed on the profile object may help; measure first.
   - `hasDuplicateTriumphs` builds a page's seal twice per call, and the sidebar calls it for many links. It could be worked out once per definitions load.
-
-**Verify:**
-- Persistent login: after signing out and in once (so the login has a refresh token), check it renews silently after an hour and still works the next day. Bungie's docs do not say whether refresh tokens rotate on use or whether 90 days is fixed; the code handles both.
 
 **Test infrastructure (after the container rebuild):**
 - Parallel browser runs work after the container rebuild (1 GB `/dev/shm`): `--fully-parallel --workers=2` runs the suite in about a minute, with over 3 GB of memory left. Try more workers only if needed.
