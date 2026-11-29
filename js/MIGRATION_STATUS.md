@@ -2,9 +2,6 @@
 
 ## TODO list
 
-**Sign in:**
-- It might not be possible due to the redirect, but it would be nice if the site didn't need a reload on auth. Maybe by using a temporary second tab if allowed?
-
 **Layout cleanup:**
 - Review other parts of the layout, such as the tables
 - CSS (after components settle)
@@ -85,6 +82,8 @@ Deferred polish and interaction design; these are not for immediate implementati
   - [ ] For instance, metrics
 
 ### Lower priority
+- [ ] Popup sign-in is possible: relay code/state to the opener tab via BroadcastChannel (not window.opener; Bungie may set COOP), exchange in the original tab, keep the redirect as fallback.
+  - This is a nice-to-have so that the site doesn't need a reload on auth.
 - [ ] Consider additional text overrides for poor descriptions on seals, collections, etc.
 - [ ] Consider a new favicon?
 - [ ] Review the TODOs and notes in the PHP files for any ideas not carried forward
