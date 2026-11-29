@@ -6794,3 +6794,193 @@ test('connection failures name the affected players and keep site-setup hints fo
   await expect(page.locator('.notice')).toContainText('Could not reach Bungie');
   await expect(page.locator('.notice')).not.toContainText('maintainer');
 });
+
+// Opt-in layout snapshot for checking that CSS or markup refactors change
+// nothing visible. Run through `npm run layout:snapshot -- <name>` and compare
+// two snapshots with `npm run layout:compare` (see README "Layout snapshots").
+test('layout snapshot', async ({ page }) => {
+  test.skip(!process.env.LAYOUT_SNAPSHOT, 'Run with npm run layout:snapshot');
+  test.setTimeout(300_000);
+  page.setDefaultTimeout(15_000);
+  const { writeFileSync } = await import('node:fs');
+  await setup(page, { offline: false, calls: 0, extended: true, other: true });
+  // Computed properties recorded for every element, after its box.
+  const props = [
+    'display',
+    'position',
+    'top',
+    'right',
+    'bottom',
+    'left',
+    'z-index',
+    'float',
+    'box-sizing',
+    'width',
+    'height',
+    'min-width',
+    'max-width',
+    'min-height',
+    'max-height',
+    'margin-top',
+    'margin-right',
+    'margin-bottom',
+    'margin-left',
+    'padding-top',
+    'padding-right',
+    'padding-bottom',
+    'padding-left',
+    'border-top',
+    'border-right',
+    'border-bottom',
+    'border-left',
+    'border-radius',
+    'outline',
+    'box-shadow',
+    'background-color',
+    'background-image',
+    'color',
+    'opacity',
+    'visibility',
+    'overflow-x',
+    'overflow-y',
+    'font-family',
+    'font-size',
+    'font-weight',
+    'font-style',
+    'line-height',
+    'letter-spacing',
+    'text-align',
+    'text-transform',
+    'text-decoration-line',
+    'white-space',
+    'vertical-align',
+    'cursor',
+    'transform',
+    'flex-direction',
+    'flex-wrap',
+    'flex-grow',
+    'flex-shrink',
+    'flex-basis',
+    'justify-content',
+    'align-items',
+    'align-self',
+    'gap',
+    'grid-template-columns',
+    'grid-template-rows',
+    'grid-column',
+    'grid-row',
+    'order',
+    'pointer-events',
+    'text-overflow',
+    'filter',
+    'mask-image',
+    'content',
+    'list-style-type',
+  ];
+  type Scenario = {
+    name: string;
+    route: string;
+    width: number;
+    act?: () => Promise<unknown>;
+    reset?: () => Promise<unknown>;
+  };
+  const scenarios: Scenario[] = [];
+  const routes = [
+    '#/',
+    '#/seal/last_wish',
+    '#/raid/last_wish',
+    '#/badge/last_wish',
+    '#/triumphs/last_wish',
+    '#/members',
+    '#/triumphs/seal_overview',
+  ];
+  for (const width of [1400, 900, 390])
+    for (const route of routes)
+      scenarios.push({ name: `${route} @${width}`, route, width });
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  scenarios.push(
+    {
+      name: 'collapsed rail #/raid/last_wish @1400',
+      route: '#/raid/last_wish',
+      width: 1400,
+      act: () => button('Collapse side menu').click(),
+      reset: () => button('Expand side menu').click(),
+    },
+    {
+      name: 'phone menu open @390',
+      route: '#/seal/last_wish',
+      width: 390,
+      act: () => button('Open menu').click(),
+    },
+    {
+      name: 'empty table @1400',
+      route: '#/raid/last_wish',
+      width: 1400,
+      act: () => page.getByLabel('Search guardians').fill('nobody matches'),
+      // Search is a saved preference; clear it for later scenarios.
+      reset: () => page.getByLabel('Search guardians').fill(''),
+    },
+    {
+      name: 'detail panel @1400',
+      route: '#/seal/last_wish',
+      width: 1400,
+      act: async () => {
+        await button('Banshee: First challenge: Encounters: 5/10').click();
+        await page.locator('.detail-panel').waitFor();
+      },
+    },
+    {
+      name: 'sync tooltip @1400',
+      route: '#/seal/last_wish',
+      width: 1400,
+      act: () => page.locator('.status-heading').hover(),
+    },
+  );
+  const capture = () =>
+    page.evaluate((props) => {
+      const rows: string[] = [];
+      const round = (n: number) => Math.round(n * 2) / 2;
+      const walk = (el: Element, path: string) => {
+        const box = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        rows.push(
+          `${path} [${[box.x, box.y, box.width, box.height].map(round).join(',')}] ` +
+            props.map((p) => style.getPropertyValue(p)).join('|') +
+            ` ::before=${getComputedStyle(el, '::before').content}` +
+            ` ::after=${getComputedStyle(el, '::after').content}`,
+        );
+        [...el.children].forEach((child, i) => {
+          const classes = [...child.classList].sort().join('.');
+          walk(
+            child,
+            `${path}>${child.tagName.toLowerCase()}${classes ? '.' + classes : ''}:${i}`,
+          );
+        });
+      };
+      walk(document.body, 'body');
+      return rows;
+    }, props);
+  const out: Record<string, string[]> = {};
+  for (const scenario of scenarios) {
+    await page.setViewportSize({ width: scenario.width, height: 900 });
+    await page.goto(scenario.route);
+    await ready(page);
+    await scenario.act?.();
+    await page.evaluate(() => document.fonts.ready);
+    // Some sizes are measured by script after layout; capture until stable.
+    let previous: string[] = [];
+    for (let attempt = 0; attempt < 10; attempt++) {
+      await page.waitForTimeout(200);
+      const rows = await capture();
+      if (JSON.stringify(rows) === JSON.stringify(previous)) break;
+      previous = rows;
+    }
+    out[scenario.name] = previous;
+    await scenario.reset?.();
+  }
+  writeFileSync(
+    process.env.LAYOUT_SNAPSHOT!,
+    JSON.stringify({ props, scenarios: out }, null, 1),
+  );
+});

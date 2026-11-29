@@ -235,7 +235,6 @@ function exportCsv() {
         placeholder="Search members…"
     /></label>
     <label class="select-control control-field"
-      ><span class="sr-only">Sort members</span
       ><select v-model="sort" aria-label="Sort members">
         <option value="tenure">Clan tenure · longest first</option>
         <option value="name">Guardian name</option>

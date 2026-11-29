@@ -15,11 +15,11 @@
   - `rows` still rebuilds every player when one profile arrives. A per-player cache keyed on the profile object may help; measure first.
   - `hasDuplicateTriumphs` builds a page's seal twice per call, and the sidebar calls it for many links. It could be worked out once per definitions load.
 
-**Test infrastructure (after the container rebuild):**
+**Test infrastructure:**
 - Parallel browser runs work after the container rebuild (1 GB `/dev/shm`): `--fully-parallel --workers=2` runs the suite in about a minute, with over 3 GB of memory left. Try more workers only if needed.
 - Playwright's WebKit now runs here (WebKit 27.2, Linux build); add a temporary config with a `Desktop Safari` project to use it. It did not reproduce the Safari 26.5 clan-name bug, so it does not replace checking in Safari.
   - One test still fails in WebKit: "seal summary columns have normal dividers and the table clips rounded corners". `elementFromPoint` just inside the table frame's rounded top-left corner finds an element, so WebKit's hit-testing may ignore the rounded clip. Check in Safari whether the corner looks clipped after scrolling the table slightly; if it does, make that assertion engine-aware.
-- Browser tests do not catch positional regressions: they passed while 7 unrelated `top` values were wrong. Add position checks for key frame elements, or keep the layout-snapshot comparison as a real test.
+- Browser tests do not catch positional regressions: they passed while 7 unrelated `top` values were wrong. The opt-in layout snapshot (`npm run layout:snapshot` / `layout:compare`, see README) now covers refactors; position checks for key frame elements in the normal suite are still worth adding.
 - Split `tests/browser/tracker.spec.ts` (78 tests, ~6,600 lines) by area, which also lets parallel runs help.
 
 ## Revisit list

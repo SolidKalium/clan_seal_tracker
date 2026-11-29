@@ -73,11 +73,9 @@ function otherPageSummary(page: PageConfig): string {
     v-for="group in catalogGroups"
     :key="group.name"
     class="catalog-section"
-    :aria-label="group.title"
+    :aria-labelledby="`overview-${group.id}`"
   >
-    <div class="section-title">
-      <h2>{{ group.title }}</h2>
-    </div>
+    <h2 :id="`overview-${group.id}`">{{ group.title }}</h2>
     <div class="seal-grid">
       <a
         v-for="(page, i) in group.pages"

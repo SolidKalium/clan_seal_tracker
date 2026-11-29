@@ -33,14 +33,12 @@ a {
 a {
   color: inherit;
 }
-button {
-  cursor: pointer;
-}
 button:disabled {
   cursor: wait;
   opacity: 0.55;
 }
 button {
+  cursor: pointer;
   color: var(--ink);
 }
 /* App frame: page background, header, shell, sidebar box, and main. Narrower
@@ -399,13 +397,6 @@ main > .page-heading:first-child {
     padding: 12px 18px 0;
   }
 }
-.status-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #9cba7c;
-}
 .clan-emblem {
   width: 62px;
   height: 66px;
@@ -461,16 +452,6 @@ main > .page-heading:first-child {
   gap: 3px;
   margin: 0 -8px;
 }
-.seal-nav a {
-  padding: 12px;
-  border-radius: 5px;
-  text-decoration: none;
-  color: #596c60;
-  font-size: 12px;
-  display: flex;
-  gap: 5px;
-  justify-content: space-between;
-}
 .seal-nav a:hover,
 .nav-home:hover {
   background: #e1e9db;
@@ -519,6 +500,8 @@ main > .page-heading:first-child {
   line-height: 1;
 }
 .status-dot {
+  display: inline-block;
+  border-radius: 50%;
   background: #618665;
   width: 6px;
   height: 6px;
@@ -536,7 +519,7 @@ main > .page-heading:first-child {
   margin: 3px 0;
 }
 .page-heading {
-  padding: 35px 0 28px;
+  padding: 20px 0 28px;
 }
 .page-heading .eyebrow {
   margin-bottom: 12px;
@@ -588,22 +571,11 @@ h1 {
   font-size: 11px;
   color: var(--muted);
 }
-.section-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.section-title h2 {
+.catalog-section > h2 {
   font-size: 20px;
   font-weight: 500;
-  margin: 0;
+  margin: 0 0 16px;
   letter-spacing: -0.6px;
-}
-.section-title p {
-  font-size: 12px;
-  margin: 0;
 }
 .seal-grid {
   display: grid;
@@ -622,6 +594,9 @@ h1 {
   transition:
     transform 0.15s,
     border-color 0.15s;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
 }
 .seal-card:hover {
   transform: translateY(-3px);
@@ -675,14 +650,10 @@ h1 {
   max-width: 850px;
   margin: 19px 0 30px;
 }
-.seal-heading {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  justify-content: space-between;
-}
 .seal-heading h1 {
   font-size: 42px;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
 }
 .title-tally {
   min-width: 120px;
@@ -699,12 +670,6 @@ h1 {
 .title-tally span {
   font-size: 11px;
   color: var(--muted);
-}
-.table-tools {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 0 0 18px;
 }
 .search {
   display: flex;
@@ -738,6 +703,9 @@ h1 {
   color: #516355;
   font-size: 12px;
   max-width: 100%;
+  height: 42px;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 .table-caption {
   display: flex;
@@ -754,12 +722,6 @@ h1 {
 }
 .legend-progress {
   color: #a7883c;
-}
-.table-scroll {
-  max-height: 65vh;
-  overflow: auto;
-  border: 0;
-  background: #fff;
 }
 table {
   border-collapse: separate;
@@ -806,10 +768,6 @@ thead th.player-column {
   z-index: 3;
   background: #e8eee3;
 }
-tbody th.player-column {
-  padding: 12px 14px;
-  font-weight: 500;
-}
 tbody td {
   border-bottom: 1px solid #edf0ea;
   text-align: center;
@@ -835,42 +793,16 @@ tbody th {
   min-width: 105px;
 }
 td.progress-column {
-  padding: 10px 13px;
-}
-td.progress-column strong {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: 18px;
-  font-weight: 500;
+  padding: 4px 12px;
 }
 td.progress-column small {
   font-size: 10px;
   color: #6b7968;
 }
-.mini-progress {
-  display: block;
-  height: 3px;
-  width: 65px;
-  max-width: 100%;
-  margin: 6px auto 0;
-  background: #edf0e7;
-  overflow: hidden;
-  border-radius: 3px;
-}
 .mini-progress > span {
   display: block;
   height: 100%;
   background: #91ab70;
-}
-.cell-button {
-  border: 0;
-  background: transparent;
-  display: block;
-  min-height: 56px;
-  width: 100%;
-  height: 100%;
-  padding: 8px;
-  color: #8a9586;
-  font-size: 14px;
 }
 .cell-button:hover {
   box-shadow: inset 0 0 0 2px #aab8a0;
@@ -883,13 +815,6 @@ td.progress-column small {
 }
 .cell-progress {
   background: #fcf5e3;
-}
-.cell-progress .cell-button {
-  color: #886b28;
-  font-size: 11px;
-}
-.cell-missing .cell-button {
-  color: #c8cfc5;
 }
 .cell-unowned {
   background-image: repeating-linear-gradient(
@@ -1016,7 +941,7 @@ footer {
     display: none;
   }
   .page-heading {
-    padding: 28px 0 22px;
+    padding-bottom: 22px;
   }
   h1 {
     font-size: 34px;
@@ -1096,9 +1021,6 @@ footer {
     flex-direction: column;
     gap: 8px;
   }
-  .section-title p {
-    font-size: 10px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1111,26 +1033,21 @@ footer {
 
 /* Keep the field's focus ring on its visible container and align all controls. */
 .table-tools {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
   align-items: stretch;
 }
 .table-tools > label {
   display: flex;
   align-items: stretch;
 }
-.table-tools .search {
-  height: 42px;
-}
 .table-tools .search input {
   height: 40px;
   padding: 0;
 }
-.table-tools select {
-  height: 42px;
-  padding-top: 0;
-  padding-bottom: 0;
-}
 .record-heading {
-  border-right: 1px solid #cbd7c8;
   padding: 9px 8px;
   max-width: none;
 }
@@ -1160,20 +1077,6 @@ footer {
 }
 .record-end {
   border-right-color: #d3ddcc;
-}
-.record-tooltip {
-  position: fixed;
-  z-index: 100;
-  width: 360px;
-  max-width: calc(100vw - 20px);
-  max-height: min(65vh, 480px);
-  overflow: auto;
-  border: 1px solid #c6d2be;
-  border-radius: 8px;
-  background: #fffef9;
-  box-shadow: 0 8px 30px #152d2924;
-  padding: 18px 20px;
-  color: #243c31;
 }
 .record-details h3 {
   font-family: 'Space Grotesk', system-ui, sans-serif;
@@ -1240,10 +1143,9 @@ footer {
 .detail-panel .objective-details {
   max-width: 600px;
 }
-.cell-button {
-  font-variant-numeric: tabular-nums;
-}
 .cell-progress .cell-button {
+  color: #886b28;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -1277,14 +1179,19 @@ footer {
   border-right: 1px solid #c2cfba;
 }
 .record-tooltip {
+  position: fixed;
+  z-index: 100;
+  width: 360px;
+  max-width: calc(100vw - 20px);
+  max-height: min(65vh, 480px);
+  overflow: auto;
+  border: 1px solid #c6d2be;
+  border-radius: 8px;
+  background: #fffef9;
+  box-shadow: 0 8px 30px #152d2924;
+  padding: 18px 20px;
+  color: #243c31;
   pointer-events: none;
-}
-.table-scroll {
-  /* 100cqi in the table is the scroller's visible width (see .empty-state-content). */
-  container-type: inline-size;
-  background: #f6f7f2;
-  overscroll-behavior: contain;
-  scrollbar-color: #c3cebc #f6f7f2;
 }
 .table-scroll table {
   background: #fff;
@@ -1292,6 +1199,7 @@ footer {
   border-radius: 6px;
 }
 tbody th.player-column {
+  font-weight: 500;
   padding: 0 12px;
 }
 .guardian-row {
@@ -1338,17 +1246,30 @@ tbody th.player-column {
   vertical-align: middle;
 }
 .cell-button {
+  border: 0;
+  background: transparent;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #8a9586;
+  font-variant-numeric: tabular-nums;
   min-height: 34px;
   padding: 4px;
   font-size: 12px;
 }
-td.progress-column {
-  padding: 4px 12px;
-}
 td.progress-column strong {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 500;
   font-size: 15px;
 }
 .mini-progress {
+  display: block;
+  width: 65px;
+  max-width: 100%;
+  margin: 6px auto 0;
+  background: #edf0e7;
+  overflow: hidden;
+  border-radius: 3px;
   height: 2px;
   margin-top: 3px;
 }
@@ -1416,6 +1337,14 @@ td.progress-column strong {
 }
 
 .seal-nav a {
+  padding: 12px;
+  border-radius: 5px;
+  text-decoration: none;
+  color: #596c60;
+  font-size: 12px;
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
   align-items: center;
 }
 .nav-chevron {
@@ -1476,9 +1405,6 @@ tbody tr:focus-within > td {
   font-size: 28px;
   cursor: default;
 }
-.page-heading {
-  padding-top: 20px;
-}
 
 .sync-legend {
   list-style: none;
@@ -1515,6 +1441,7 @@ tbody tr:focus-within > td {
 
 /* Focus belongs inside the visible control, including its icon/caret padding. */
 .table-tools .search {
+  height: 42px;
   align-items: center;
 }
 .search-icon {
@@ -1671,12 +1598,6 @@ tbody tr:focus-within > td {
   -webkit-mask-position: center;
   -webkit-mask-repeat: no-repeat;
 }
-.armor-ownership.cell-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
 .armor-comparison .class-icon {
   width: 18px;
   height: 18px;
@@ -1689,6 +1610,7 @@ tbody tr:focus-within > td {
 }
 
 .armor-ownership.cell-button {
+  align-items: center;
   display: grid;
   position: relative;
   grid-template-columns: repeat(var(--class-count), 20px);
@@ -1767,10 +1689,6 @@ tbody tr:focus-within > td {
 .record-conditions li + li {
   margin-top: 7px;
 }
-.record-conditions strong {
-  display: block;
-  font-weight: 600;
-}
 .record-conditions span {
   display: block;
   margin-top: 2px;
@@ -1799,11 +1717,6 @@ tbody tr:focus-within > td {
 .cell-conditioned .cell-button {
   position: relative;
   z-index: 1;
-}
-
-/* Use matching native scrollbar thickness on both axes. */
-.table-scroll {
-  scrollbar-width: thin;
 }
 
 /* Keep the laurel behind text within the sticky header’s stacking context. */
@@ -1884,11 +1797,6 @@ tbody tr:focus-within > td {
 }
 
 /* Bright seal artwork becomes a single-color watermark; dark fill stays faint. */
-.seal-card {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
 .seal-card > .seal-watermark {
   position: absolute;
   right: 0;
@@ -1973,16 +1881,6 @@ tbody tr:focus-within > td {
   column-gap: 12px;
   row-gap: 5px;
 }
-.table-legend > span {
-  white-space: nowrap;
-}
-.legend-zero {
-  display: inline-block;
-  font-size: 20px;
-  line-height: 10px;
-  vertical-align: -1px;
-  color: #84907e;
-}
 .armor-scoring-note {
   font-size: 11px;
   line-height: 1.7;
@@ -1996,6 +1894,7 @@ tbody tr:focus-within > td {
 }
 
 .table-legend > span {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -2004,6 +1903,7 @@ tbody tr:focus-within > td {
   margin-right: 8px;
 }
 .legend-zero {
+  color: #84907e;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2035,10 +1935,11 @@ tbody tr:focus-within > td {
 }
 
 .seal-heading {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  justify-content: space-between;
   padding-bottom: 16px;
-}
-.seal-heading h1 {
-  margin-bottom: 0;
 }
 .view-description {
   margin: 0 0 16px;
@@ -2079,6 +1980,7 @@ tbody tr:focus-within > td {
   flex: none;
 }
 .record-conditions strong {
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2112,9 +2014,6 @@ tbody tr:focus-within > td {
 .seal-heading > div:first-child {
   min-width: 0;
   flex: 1;
-}
-.seal-heading h1 {
-  overflow-wrap: anywhere;
 }
 @media (max-width: 650px) {
   .heading-owner-icon {
@@ -2222,7 +2121,18 @@ tbody tr:focus-within > td.commendation-section {
   border-radius: 6px;
   overflow: hidden;
 }
+
+/* Use matching native scrollbar thickness on both axes. */
 .table-scroll {
+  max-height: 65vh;
+  overflow: auto;
+  border: 0;
+  /* 100cqi in the table is the scroller's visible width (see .empty-state-content). */
+  container-type: inline-size;
+  background: #f6f7f2;
+  overscroll-behavior: contain;
+  scrollbar-color: #c3cebc #f6f7f2;
+  scrollbar-width: thin;
   border-radius: 0;
 }
 .table-scroll .progress-column {
@@ -2375,28 +2285,6 @@ tbody tr:focus-within > td.commendation-section {
   line-height: 1.5;
 }
 
-.player-list-control {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin: 0 0 18px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 7px 9px;
-  color: var(--muted);
-  font-size: 10px;
-}
-.player-list-control select {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  padding: 2px 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-size: 12px;
-}
-
 .sidebar-identity-icons {
   display: flex;
   flex-direction: column;
@@ -2481,6 +2369,14 @@ tbody tr:focus-within > td.commendation-section {
 }
 /* The native select covers its floating label, so the whole focus area opens it. */
 .player-list-control {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 10px;
   position: relative;
   height: 56px;
   padding: 0;
@@ -2493,6 +2389,12 @@ tbody tr:focus-within > td.commendation-section {
   pointer-events: none;
 }
 .player-list-control select {
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
   position: absolute;
   inset: 0;
   width: 100%;

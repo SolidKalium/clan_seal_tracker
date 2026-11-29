@@ -16,6 +16,8 @@
     "audit:update": "node scripts/manifest-audit.mjs --update",
     "pretest:browser": "npm run prepare:data",
     "test:browser": "playwright test",
+    "layout:snapshot": "node scripts/layout.mjs snapshot",
+    "layout:compare": "node scripts/layout.mjs compare",
     "preview": "vite preview --host 0.0.0.0",
     "deploy": "npm run build && wrangler deploy",
     "lint": "eslint .",

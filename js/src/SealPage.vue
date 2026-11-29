@@ -67,7 +67,6 @@ const badgeClasses = computed(
         placeholder="Search guardians…"
         type="search" /></label
     ><label class="select-control control-field"
-      ><span class="sr-only">Filter progress</span
       ><select v-model="filter" aria-label="Filter progress">
         <option value="all">All guardians</option>
         <option v-if="!metricView" value="incomplete">
@@ -79,7 +78,6 @@ const badgeClasses = computed(
         <option value="unavailable">No public data</option>
       </select></label
     ><label class="select-control control-field"
-      ><span class="sr-only">Sort guardians</span
       ><select v-model="sort" aria-label="Sort guardians">
         <option value="progress">
           {{ metricView ? 'Highest first' : 'Closest next · completed last' }}
@@ -93,7 +91,6 @@ const badgeClasses = computed(
     ><label
       v-if="routeMode !== 'seal' && badgeClasses.length"
       class="select-control control-field"
-      ><span class="sr-only">Badge class</span
       ><select v-model="badgeClass" aria-label="Badge class">
         <option value="best">Best class set</option>
         <option

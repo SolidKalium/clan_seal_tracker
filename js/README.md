@@ -99,6 +99,19 @@ The compressed `tests/fixtures/catalog-manifest.json.gz` contains static definit
 
 Live token auditing collects bracketed tokens and their definition paths **before compaction**, including descriptions that the small coverage fixture otherwise discards. Item and perk token text are excluded for now; inventory item definitions are still downloaded for catalog coverage. Explicit fixture updates retain these token samples for offline audits. The existing pinned fixture is unchanged and predates these samples, so its offline token audit covers only the text already retained in it.
 
+### Layout snapshots
+
+Use these to check that a CSS or markup refactor changes nothing visible; the browser tests do not catch positional changes.
+
+```bash
+npm --prefix js run layout:snapshot -- before
+# make the change
+npm --prefix js run layout:snapshot -- after
+npm --prefix js run layout:compare -- before after
+```
+
+A snapshot loads the mocked browser-test data on several pages at 1400, 900 and 390 px, plus a collapsed rail, the open phone menu, an empty table, the detail panel and the sync tooltip. It records every element's box and about 70 computed properties into the ignored `js/.layout/<name>.json`. `compare` lists each changed element and property and prints `Identical` when nothing changed. After removing or renaming elements on purpose, add `--by-path` to match elements by path instead of position and `--ignore <regex>` to drop the removed ones. The scenarios are in the `layout snapshot` test at the end of `tests/browser/tracker.spec.ts`, which the normal browser run skips.
+
 ### Request error diagnostics
 
 Failed Bungie requests log a `[Clan Seal Tracker] Request failed` warning and save structured diagnostics in the browser's `clan-seal-tracker-v1` IndexedDB database, `entries` store. Cached failures also have an `errorInfo` field alongside the existing `error` string. HTTP status, content type, request URL, attempt/timing, retry headers, and available Bungie error code/status/message are retained. Unreadable/non-JSON failures include a response excerpt capped at 2,048 characters. API keys and request headers are not logged; successful profile payloads and JSON error envelopes' `Response` data are not retained in diagnostics.
