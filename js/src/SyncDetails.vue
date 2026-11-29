@@ -1,16 +1,40 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { age } from './format';
+import { nameOf } from './members';
 import type { PlayerList } from './playerLists';
-import type { ProfilePass, Roster } from './types';
+import type { PlayerData, ProfilePass, Roster } from './types';
 
-defineProps<{
+const props = defineProps<{
   color: string;
   playerList: PlayerList;
   roster?: Roster;
   manifestCheckedAt?: number;
   clanCheckedAt?: number;
   lastProfilePass?: ProfilePass;
+  issues: string[];
+  players: Record<string, PlayerData>;
 }>();
+const shownNames = 5;
+// Unavailable profiles grouped by error, so one outage is listed once.
+const failed = computed(() => {
+  const groups = new Map<string, string[]>();
+  for (const player of Object.values(props.players))
+    if (player.status === 'unavailable') {
+      const error = player.error || 'The profile request failed.';
+      groups.set(error, [...(groups.get(error) ?? []), nameOf(player)]);
+    }
+  return [...groups].map(([error, names]) => ({
+    error,
+    names: names.sort((a, b) => a.localeCompare(b)),
+  }));
+});
+const failedTotal = computed(() =>
+  failed.value.reduce((total, group) => total + group.names.length, 0),
+);
+const nameList = (names: string[]) =>
+  names.slice(0, shownNames).join(', ') +
+  (names.length > shownNames ? ` and ${names.length - shownNames} more` : '');
 const syncLegend = [
   {
     color: 'green',
@@ -26,7 +50,8 @@ const syncLegend = [
   {
     color: 'red',
     label: 'Some records unavailable',
-    description: 'A request failed. Check the error details or retry.',
+    description:
+      'Some requests failed; see Problems above. Refresh data retries them, or use a player’s retry button.',
   },
 ];
 </script>
@@ -34,6 +59,25 @@ const syncLegend = [
 <template>
   <div class="record-details sync-details">
     <h3>Sync status</h3>
+    <div
+      v-if="issues.length || failed.length"
+      class="sync-history sync-problems"
+    >
+      <h4>Problems</h4>
+      <p v-for="issue in issues" :key="issue">{{ issue }}</p>
+      <template v-if="failed.length">
+        <p>
+          <strong
+            >{{ failedTotal }}
+            {{ failedTotal === 1 ? 'profile' : 'profiles' }} unavailable</strong
+          >
+        </p>
+        <p v-for="group in failed" :key="group.error">
+          {{ group.error
+          }}<span class="sync-detail-line">{{ nameList(group.names) }}</span>
+        </p>
+      </template>
+    </div>
     <div class="sync-history">
       <h4>Latest checks</h4>
       <p>

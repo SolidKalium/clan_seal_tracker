@@ -17,6 +17,8 @@ const {
   manifestCheckedAt,
   clanCheckedAt,
   lastProfilePass,
+  issues,
+  players,
 } = useTracker();
 </script>
 
@@ -72,6 +74,8 @@ const {
         :manifest-checked-at="manifestCheckedAt"
         :clan-checked-at="clanCheckedAt"
         :last-profile-pass="lastProfilePass"
+        :issues="issues"
+        :players="players"
       />
     </div>
   </Teleport>

@@ -492,9 +492,9 @@ test('warm reload needs no network, and failed roster refresh retains fresh inac
   await page.getByRole('button', { name: 'Refresh data', exact: true }).click();
   await ready(page);
   await expect(page.locator('tbody tr')).toHaveCount(3);
-  await expect(page.locator('.notice')).toContainText('Cannot reach Bungie');
+  await expect(page.locator('.notice')).toContainText('Could not reach Bungie');
   await expect(
-    page.locator('.notice p').filter({ hasText: 'Cannot reach Bungie' }),
+    page.locator('.notice p').filter({ hasText: 'Could not reach Bungie' }),
   ).toHaveCount(1);
   await expect(page.locator('.notice')).toContainText(
     'Showing the last complete definitions.',
@@ -6738,4 +6738,59 @@ test('the empty-table message stays centered in the visible table area', async (
     .poll(() => scroll.evaluate((e) => e.scrollWidth - e.clientWidth))
     .toBe(0);
   expect(Math.abs((await offsets(0)).text)).toBeLessThan(2);
+});
+
+test('connection failures name the affected players and keep site-setup hints for new deployments', async ({
+  page,
+}) => {
+  // A site that has never reached Bungie may be misconfigured, so say so.
+  const state = { offline: true, calls: 0 };
+  await setup(page, state);
+  await page.goto('#/seal/last_wish');
+  await expect(page.locator('.notice')).toContainText(
+    'Could not reach Bungie',
+    {
+      timeout: 20_000,
+    },
+  );
+  await expect(page.locator('.notice')).toContainText(
+    'For the site’s maintainer',
+  );
+
+  // Once Bungie has answered, a single failed profile is a connection problem.
+  state.offline = false;
+  const failing = members[1]!;
+  await page.route('**/Platform/Destiny2/3/Profile/*/*', (route) =>
+    route.request().url().includes(failing.destinyUserInfo.membershipId)
+      ? route.abort('failed')
+      : route.fallback(),
+  );
+  await page.getByRole('button', { name: 'Refresh data', exact: true }).click();
+  await ready(page);
+  await expect(page.locator('.notice')).toHaveCount(0);
+  const name = failing.destinyUserInfo.bungieGlobalDisplayName!;
+  await page
+    .getByRole('button', { name: `Guardian details: ${name}`, exact: true })
+    .hover();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toContainText('Could not reach Bungie');
+  await expect(tip).not.toContainText('maintainer');
+
+  await page.locator('.status-heading').hover();
+  await expect(tip).toContainText('Problems');
+  await expect(tip).toContainText('1 profile unavailable');
+  await expect(tip).toContainText(
+    'Could not reach Bungie. Check your connection, then retry.',
+  );
+  await expect(tip).toContainText(name);
+  await expect(tip).not.toContainText('maintainer');
+  await expect(tip).toContainText('Refresh data retries them');
+
+  // The hint stays away after a reload, even if Bungie is unreachable again.
+  state.offline = true;
+  await page.reload();
+  await page.getByRole('button', { name: 'Refresh data', exact: true }).click();
+  await ready(page);
+  await expect(page.locator('.notice')).toContainText('Could not reach Bungie');
+  await expect(page.locator('.notice')).not.toContainText('maintainer');
 });

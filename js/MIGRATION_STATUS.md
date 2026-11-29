@@ -3,8 +3,6 @@
 ## TODO list
 
 **Sign in:**
-- Persistent login: check it renews silently after an hour and still works the next day. Bungie's docs do not say whether refresh tokens rotate on use or whether 90 days is fixed; the code handles both.
-  - This isn't working
 - It might not be possible due to the redirect, but it would be nice if the site didn't need a reload on auth. Maybe by using a temporary second tab if allowed?
 
 **Layout cleanup:**

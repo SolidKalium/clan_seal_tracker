@@ -13,6 +13,32 @@ export interface Transport {
   api<T>(path: string, body?: unknown): Promise<T>;
   resource<T>(path: string): Promise<T>;
 }
+// Recorded once any Bungie response is readable from this site, and kept in
+// localStorage. That proves requests from this address can reach Bungie, so
+// a later network failure is a connection problem, not site setup. (An
+// unregistered origin gets a readable 2107 error with its own message.)
+const reachedKey = 'clan-seal-tracker:bungie-reached';
+let bungieReached = (() => {
+  try {
+    return localStorage.getItem(reachedKey) === '1';
+  } catch {
+    return false;
+  }
+})();
+const markReached = () => {
+  if (bungieReached) return;
+  bungieReached = true;
+  try {
+    localStorage.setItem(reachedKey, '1');
+  } catch {
+    // Storage unavailable: remember for this tab only.
+  }
+};
+export const unreachableMessage = () =>
+  'Could not reach Bungie. Check your connection, then retry. Any data loaded earlier is still shown.' +
+  (bungieReached
+    ? ''
+    : ' For the site’s maintainer: if this never works on a new deployment, check that this address is registered for the Bungie API key.');
 export class BungieTransport implements Transport {
   private pauseUntil = 0;
   private disabledUntil = 0;
@@ -111,6 +137,7 @@ export class BungieTransport implements Transport {
         } catch {
           throw new ApiError('Cannot reach Bungie for your signed-in profile.');
         }
+        markReached();
         if (response.status === 401) {
           this.unauthorized?.();
           throw new ApiError('Your login expired. Please sign in again.', 401);
@@ -177,20 +204,18 @@ export class BungieTransport implements Transport {
           signal: AbortSignal.timeout(25_000),
         });
       } catch (cause) {
-        throw await this.failure(
-          'Cannot reach Bungie. Check your connection and the registered browser origin. Cached data is retained.',
-          {
-            url,
-            timestamp: started,
-            attempt: attempt + 1,
-            durationMs: Date.now() - started,
-            cause:
-              cause instanceof Error
-                ? `${cause.name}: ${cause.message}`
-                : String(cause),
-          },
-        );
+        throw await this.failure(unreachableMessage(), {
+          url,
+          timestamp: started,
+          attempt: attempt + 1,
+          durationMs: Date.now() - started,
+          cause:
+            cause instanceof Error
+              ? `${cause.name}: ${cause.message}`
+              : String(cause),
+        });
       }
+      markReached();
       const details = (): Omit<RequestDiagnostic, 'message'> => ({
         url,
         timestamp: started,
