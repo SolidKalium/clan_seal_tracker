@@ -3,8 +3,24 @@
 ## TODO list
 
 **Layout cleanup:**
-- Review other parts of the layout, such as the tables
-- CSS (after components settle)
+
+Goal: a clean base before layout changes (screen real estate, sizing) start. The 2026-12-01 pass merged duplicate CSS rules with no visual change (checked with `npm run layout:snapshot`), removed the home page's `.section-title` wrapper, and removed duplicate toolbar labels. Use the layout snapshot to confirm each step below changes nothing unintended.
+
+- Structure
+  - Sidebar: about ten `<nav>` landmarks, one per catalog group, inside an `<aside>` already labeled "Clan navigation". Use one `<nav>` around Overview and all groups. Tests find groups as named navigations (`getByRole('navigation', { name: 'Activities' })`) and need updating.
+  - `SealTable.vue` writes the "Guardian" and progress header cells twice, once per header-row layout.
+  - The footer is inside `<main>`, so it is not the page's footer landmark. Moving it out needs layout changes.
+  - `MembersPage` copies the page-heading markup instead of using `PageHeading`. Its inner `<div>` only matters in `PageHeading`, where `.seal-heading` is a flex row. Share the heading or drop the copy's wrapper.
+  - Not yet reviewed for hard-copied or unneeded wrappers: `ClanPicker`, `RecordDetails`, `GuardianDetails`, `CharacterDetails`, `CompletionDetails`, `SyncDetails`, `TooltipLayer`, `ViewTabs`, `PlayerAffiliations`, and the rest of `MembersPage`. Wrappers that matter elsewhere can stay.
+- Semantics not yet reviewed: `<section>` for page headings (`<header>` may fit), the `tooltip-only` buttons with `tabindex="-1"`, the `role="grid"` table, `small`/`strong` used for styling, and members table cells.
+- Sizing and positioning dependencies (review so later layout work starts from one consistent approach):
+  - Script-measured sizes fed back into CSS: `--group-header-height`, `--player-column-width`, `--header-height` (ResizeObserver). Sticky offsets depend on them; the empty table's group titles settle only after a late measurement.
+  - Paired hard-coded sizes: `--category-header-height: 32px` inline in `SealTable.vue`; `.empty-state-content`'s `calc(100cqi - 2px)` assumes the table border; the sync dot's `left: -26px` matches `.sync-strip`'s `margin-left: 26px`.
+  - Stacking: 12 `z-index` values (1, 2, 3, 30, 39, 40, 100) with no documented order.
+  - Breakpoints: 700, 1100 and 1600 px, plus one `650px` query.
+- CSS organization (after components settle)
+  - Table rules are scattered through `style.css`. Group them into one "Progress table" section, as the app frame section was. Moving rules changes their order, so check one group at a time.
+  - About 146 hard-coded colors with only a few variables (`--ink`, `--muted`, `--line`); consider color tokens.
 
 **Performance (after cleanup):**
 - Check resource usage and for any hot spots
@@ -43,6 +59,7 @@ Deferred polish and interaction design; these are not for immediate implementati
 - [ ] Something to "pull forward" all columns that someone is missing. Might need to break the top-level table headers
 - [ ] Indicate online players?
 - [ ] Indicate the player logged in to the app
+- [ ] Optional "focus" mode? Maximizes the table and minimizes everything else.
 
 ### General GUI
 - [ ] Images popping in might change the homepage tile sizes or other things, just slightly.
@@ -58,6 +75,7 @@ Deferred polish and interaction design; these are not for immediate implementati
 - [ ] Shrink tooltips and review their information density. Keep them useful for quick inspection without obscuring large portions of the table.
   - [ ] Overall compactness can also be considered. For reference, the PHP version for Rivensbane seal and the current 27-member Anomaly clan fits with plenty of vertical margin and a small amount of horizontal margin on a full screen view. Someone might like more breathing room, but likely not at the cost of difficulty of use. So usability features like pinning some players or a compactness toggle could allow a view that is less compact.
   - [ ] Can also have a setting to show counts instead of checkmarks
+  - [ ] Sizes to revisit with that work, testing across window sizes: font sizes have no shared scale (about 7–12 px one-offs), the table scroller is capped at `65vh`, table header cells use `min-width: 108px` / `max-width: 160px` under automatic table layout, and `h1` uses `clamp()` with a phone override.
 - [ ] Remove or redesign click-on-cell behavior. The current pinned detail panel is provisional. Possible actions include navigating to a player page or opening a modal with richer triumph/collectible details, such as relevant YouTube guides. Exact action, context, and content sources remain undecided. May depend on tap vs click.
 - [ ] Show guardian last login in tooltip?
 - [ ] Move or shrink headers? Main header can be shorter on desktop. Search and sort might or might not be collapsible or otherwise shrink out of the way. Left sidebar could show icons when collapsed, but site navigation needs to be figured out first.
