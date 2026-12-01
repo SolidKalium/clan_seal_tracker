@@ -41,9 +41,9 @@ button {
   cursor: pointer;
   color: var(--ink);
 }
-/* App frame: page background, header, shell, sidebar box, and main. Narrower
-   breakpoints follow each element's base rules. The sidebar's own contents
-   are styled with the sidebar components below. */
+/* App frame: page background, header, shell, sidebar box, and content
+   column. Narrower breakpoints follow each element's base rules. The
+   sidebar's own contents are styled with the sidebar components below. */
 html:root,
 body {
   /* Keep the native scroll canvas stable; do not recolor it during gestures. */
@@ -254,7 +254,14 @@ body {
   flex-direction: column;
   flex: 1;
 }
-main {
+/* Overview and the catalog groups. A flex column like its parent, so the
+   links' margins add up rather than collapse. */
+.sidebar-pages {
+  display: flex;
+  flex-direction: column;
+}
+/* The content column: main and the page footer share its width and padding. */
+.page-column {
   min-width: 0;
   max-width: 1900px;
   padding: 12px 38px 0;
@@ -266,7 +273,7 @@ main > .page-heading:first-child {
   padding-top: 0;
 }
 @media (min-width: 1600px) {
-  main {
+  .page-column {
     padding-left: 55px;
     padding-right: 55px;
   }
@@ -275,7 +282,7 @@ main > .page-heading:first-child {
   .sidebar {
     padding: 18px 20px 30px;
   }
-  main {
+  .page-column {
     padding: 12px 24px 0;
   }
 }
@@ -393,7 +400,7 @@ main > .page-heading:first-child {
     font-size: 24px;
     line-height: 1;
   }
-  main {
+  .page-column {
     padding: 12px 18px 0;
   }
 }
@@ -681,10 +688,6 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 0 12px;
-}
-.search > span {
-  font-size: 23px;
-  color: #8b978b;
 }
 .search input {
   width: 100%;
@@ -1446,8 +1449,8 @@ tbody tr:focus-within > td {
 }
 .search-icon {
   display: block;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   color: #7b8b79;
 }

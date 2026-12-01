@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PlayerAffiliations from './PlayerAffiliations.vue';
+import SearchField from './SearchField.vue';
 import type { ClanEmblemData } from './clanBanner';
 import { clanMembershipPlatform } from './members';
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue';
@@ -218,22 +219,14 @@ function exportCsv() {
 </script>
 <template>
   <section class="page-heading">
-    <div>
-      <p class="eyebrow">CLAN / MEMBERS</p>
-      <h1>{{ clanName || 'Clan' }} members</h1>
-    </div>
+    <p class="eyebrow">CLAN / MEMBERS</p>
+    <h1>{{ clanName || 'Clan' }} members</h1>
   </section>
   <p v-if="definitionError" class="notice" role="status">
     {{ definitionError }}
   </p>
   <div class="table-tools">
-    <label class="search control-field"
-      ><input
-        v-model="search"
-        type="search"
-        aria-label="Search members"
-        placeholder="Search members…"
-    /></label>
+    <SearchField v-model="search" label="Search members" subject="players" />
     <label class="select-control control-field"
       ><select v-model="sort" aria-label="Sort members">
         <option value="tenure">Clan tenure · longest first</option>

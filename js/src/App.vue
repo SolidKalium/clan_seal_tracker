@@ -86,82 +86,84 @@ watch([selected, isMembers], ([seal, members]) => {
       class="menu-backdrop"
       @click="menuOpen = false"
     ></div>
-    <main id="main" ref="main" tabindex="-1" :inert="isPhone && menuOpen">
-      <div v-if="issues.length || storageWarning" class="notice" role="alert">
-        <p v-for="issue in issues" :key="issue">{{ issue }}</p>
-        <p v-if="storageWarning">{{ storageWarning }}</p>
-        <p v-if="definitions && definitionsState === 'stale'">
-          Showing the last complete definitions.
-        </p>
-        <p v-if="rosterState === 'stale'">
-          {{
-            playerList === 'friends'
-              ? 'The friends list is stale.'
-              : 'The clan roster is stale.'
-          }}
-        </p>
-      </div>
-      <PageHeading v-if="!isHome && currentPage" />
-      <MembersPage
-        v-if="isMembers"
-        :key="clanSelection.selected.id"
-        :players="displayedPlayers"
-        :combined="playerList === 'combined'"
-        :clan-emblem="roster?.emblem"
-        :clan-name="roster?.name"
-        :memberships="loadMemberships"
-        :entitlements="loadEntitlements"
-        @show-guardian="showGuardianTooltip"
-        @show-characters="showCharacterTooltip"
-        @close-tooltip="closeTooltip"
-      />
-      <HomePage v-else-if="isHome" />
-      <SealPage
-        v-else-if="selected && !selected.unavailable"
-        :selected="selected"
-      />
-      <template v-else-if="!isHome"
-        ><section
-          :class="currentPage ? 'view-unavailable' : 'empty-state'"
-          :role="currentPage ? 'status' : undefined"
-        >
-          <h1 v-if="!currentPage">
-            {{ definitions ? 'Page not found' : 'Loading seal definitions…' }}
-          </h1>
-          <p>
+    <div class="page-column" :inert="isPhone && menuOpen">
+      <main id="main" ref="main" tabindex="-1">
+        <div v-if="issues.length || storageWarning" class="notice" role="alert">
+          <p v-for="issue in issues" :key="issue">{{ issue }}</p>
+          <p v-if="storageWarning">{{ storageWarning }}</p>
+          <p v-if="definitions && definitionsState === 'stale'">
+            Showing the last complete definitions.
+          </p>
+          <p v-if="rosterState === 'stale'">
             {{
-              selected?.unavailable ||
-              (!definitions
-                ? busy
-                  ? 'Loading definitions…'
-                  : 'Definitions could not be loaded. Check the connection and retry.'
-                : '')
+              playerList === 'friends'
+                ? 'The friends list is stale.'
+                : 'The clan roster is stale.'
             }}
           </p>
-          <a href="#/">Back to overview</a>
-        </section></template
-      >
-      <Teleport to="body"
-        ><ClanPicker
-          v-if="clanPickerOpen"
-          :selected="clanSelection.selected"
-          :recent="clanSelection.recent"
-          :fallback="{
-            ...fallbackClan,
-            name:
-              clanSelection.recent.find((clan) => clan.id === fallbackClan.id)
-                ?.name ?? fallbackClan.name,
-          }"
-          :own="ownClan"
-          :friends="friendClans"
-          :friends-loading="friendsLoading"
-          :friends-error="friendsError"
-          :directory="clanDirectory"
-          @retry-friends="loadFriends(true)"
-          @select="selectClan"
-          @close="clanPickerOpen = false"
-      /></Teleport>
-      <TooltipLayer />
+        </div>
+        <PageHeading v-if="!isHome && currentPage" />
+        <MembersPage
+          v-if="isMembers"
+          :key="clanSelection.selected.id"
+          :players="displayedPlayers"
+          :combined="playerList === 'combined'"
+          :clan-emblem="roster?.emblem"
+          :clan-name="roster?.name"
+          :memberships="loadMemberships"
+          :entitlements="loadEntitlements"
+          @show-guardian="showGuardianTooltip"
+          @show-characters="showCharacterTooltip"
+          @close-tooltip="closeTooltip"
+        />
+        <HomePage v-else-if="isHome" />
+        <SealPage
+          v-else-if="selected && !selected.unavailable"
+          :selected="selected"
+        />
+        <template v-else-if="!isHome"
+          ><section
+            :class="currentPage ? 'view-unavailable' : 'empty-state'"
+            :role="currentPage ? 'status' : undefined"
+          >
+            <h1 v-if="!currentPage">
+              {{ definitions ? 'Page not found' : 'Loading seal definitions…' }}
+            </h1>
+            <p>
+              {{
+                selected?.unavailable ||
+                (!definitions
+                  ? busy
+                    ? 'Loading definitions…'
+                    : 'Definitions could not be loaded. Check the connection and retry.'
+                  : '')
+              }}
+            </p>
+            <a href="#/">Back to overview</a>
+          </section></template
+        >
+        <Teleport to="body"
+          ><ClanPicker
+            v-if="clanPickerOpen"
+            :selected="clanSelection.selected"
+            :recent="clanSelection.recent"
+            :fallback="{
+              ...fallbackClan,
+              name:
+                clanSelection.recent.find((clan) => clan.id === fallbackClan.id)
+                  ?.name ?? fallbackClan.name,
+            }"
+            :own="ownClan"
+            :friends="friendClans"
+            :friends-loading="friendsLoading"
+            :friends-error="friendsError"
+            :directory="clanDirectory"
+            @retry-friends="loadFriends(true)"
+            @select="selectClan"
+            @close="clanPickerOpen = false"
+        /></Teleport>
+        <TooltipLayer />
+      </main>
       <footer>
         <span>CLAN SEAL TRACKER</span
         ><span
@@ -169,6 +171,6 @@ watch([selected, isMembers], ([seal, members]) => {
           Bungie</span
         >
       </footer>
-    </main>
+    </div>
   </div>
 </template>

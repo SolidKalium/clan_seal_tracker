@@ -6,6 +6,7 @@ import type { CompletionCounts } from './completion';
 import { displayObjectives } from './displayObjectives';
 import { statusLabel } from './members';
 import PlayerAffiliations from './PlayerAffiliations.vue';
+import TableLeadHeadings from './TableLeadHeadings.vue';
 import type { Heading, Seal } from './types';
 import { useGridNavigation } from './useGridNavigation';
 import { useTracker } from './useTracker';
@@ -149,27 +150,12 @@ onUnmounted(() => headerObserver?.disconnect());
       >
         <thead>
           <tr v-if="hasColumnGroups" class="category-header-row">
-            <th scope="col" class="player-column" :rowspan="headerRows">
-              Guardian
-            </th>
-            <th
-              v-if="!metricView"
-              scope="col"
-              class="progress-column"
+            <TableLeadHeadings
               :rowspan="headerRows"
-            >
-              <button
-                class="tooltip-only heading-button summary-heading"
-                tabindex="-1"
-                @mouseenter="showSummary($event)"
-                @mouseleave="closeTooltip"
-                @focus="showSummary($event)"
-                @blur="closeTooltip"
-                @keydown.esc="closeTooltip"
-              >
-                {{ summaryLabel }}
-              </button>
-            </th>
+              :summary-label="metricView ? undefined : summaryLabel"
+              @summary="showSummary"
+              @close="closeTooltip"
+            />
             <th
               v-for="(group, i) in columnGroups"
               :key="i"
@@ -186,32 +172,13 @@ onUnmounted(() => headerObserver?.disconnect());
             </th>
           </tr>
           <tr ref="groupHeader" class="record-header-row">
-            <th
+            <TableLeadHeadings
               v-if="!hasColumnGroups"
-              scope="col"
-              class="player-column"
               :rowspan="headerRows"
-            >
-              Guardian
-            </th>
-            <th
-              v-if="!hasColumnGroups && !metricView"
-              scope="col"
-              class="progress-column"
-              :rowspan="headerRows"
-            >
-              <button
-                class="tooltip-only heading-button summary-heading"
-                tabindex="-1"
-                @mouseenter="showSummary($event)"
-                @mouseleave="closeTooltip"
-                @focus="showSummary($event)"
-                @blur="closeTooltip"
-                @keydown.esc="closeTooltip"
-              >
-                {{ summaryLabel }}
-              </button>
-            </th>
+              :summary-label="metricView ? undefined : summaryLabel"
+              @summary="showSummary"
+              @close="closeTooltip"
+            />
             <th
               v-for="heading in selected.headings"
               :key="heading.hash"

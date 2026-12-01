@@ -1802,7 +1802,7 @@ test('activity seals and triumphs have separate navigation and optional badges',
   ).toHaveCount(6);
   for (const activity of activities) {
     await page
-      .getByRole('navigation', { name: 'Activities', exact: true })
+      .getByRole('group', { name: 'Activities', exact: true })
       .getByRole('link', { name: activity.name, exact: true })
       .click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -2096,7 +2096,7 @@ test('expansions and episodes expose nested triumphs, independent badges, and ma
   ).toHaveCount(24);
   await page.getByRole('button', { name: 'Expansions', exact: true }).click();
   await page
-    .getByRole('navigation', { name: 'Expansions', exact: true })
+    .getByRole('group', { name: 'Expansions', exact: true })
     .getByRole('link', { name: 'The Final Shape', exact: true })
     .click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -2119,7 +2119,7 @@ test('expansions and episodes expose nested triumphs, independent badges, and ma
     .getByRole('button', { name: 'Seasons & Episodes', exact: true })
     .click();
   await page
-    .getByRole('navigation', { name: 'Seasons & Episodes', exact: true })
+    .getByRole('group', { name: 'Seasons & Episodes', exact: true })
     .getByRole('link', { name: 'Episode: Echoes Legacy', exact: true })
     .click();
   await expect(page).toHaveURL(/#\/triumphs\/episode_echoes$/);
@@ -2141,7 +2141,7 @@ test('expansions and episodes expose nested triumphs, independent badges, and ma
   );
   await page.getByRole('button', { name: 'Other seals', exact: true }).click();
   await page
-    .getByRole('navigation', { name: 'Other seals', exact: true })
+    .getByRole('group', { name: 'Other seals', exact: true })
     .getByRole('link', { name: 'Moments of Triumph', exact: true })
     .click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
@@ -2166,9 +2166,7 @@ test('sidebar sections default to the current category and can be toggled indepe
     await expect(
       page.getByRole('button', { name, exact: true }),
     ).toHaveAttribute('aria-expanded', 'false');
-    await expect(
-      page.getByRole('navigation', { name, exact: true }),
-    ).toHaveCount(0);
+    await expect(page.getByRole('group', { name, exact: true })).toHaveCount(0);
   }
   await raids.focus();
   await page.keyboard.press('Space');
@@ -3066,13 +3064,11 @@ test('destination and event navigation supports triumph-only and removed histori
       .getByRole('link', { name: '2021', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
   await expect(
-    page
-      .getByRole('navigation', { name: 'Events', exact: true })
-      .getByRole('link'),
+    page.getByRole('group', { name: 'Events', exact: true }).getByRole('link'),
   ).toHaveCount(8);
   await expect(
     page
-      .getByRole('navigation', { name: 'Events', exact: true })
+      .getByRole('group', { name: 'Events', exact: true })
       .getByRole('link', { name: 'The Dawning', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.legacy-notice')).toContainText('Legacy triumphs');
@@ -3519,7 +3515,7 @@ test('historical activity seals and Leviathan content share their parent navigat
   );
   await page.goto('#/seal/strikes');
   await ready(page);
-  const activities = page.getByRole('navigation', {
+  const activities = page.getByRole('group', {
     name: 'Activities',
     exact: true,
   });
@@ -3554,7 +3550,7 @@ test('historical activity seals and Leviathan content share their parent navigat
     .click();
   await expect(page).toHaveURL(/#\/seal\/unbroken$/);
   await page.goto('#/triumphs/leviathan');
-  const raids = page.getByRole('navigation', { name: 'Raids', exact: true });
+  const raids = page.getByRole('group', { name: 'Raids', exact: true });
   await expect(raids.getByRole('link')).toHaveCount(12);
   await expect(
     raids.getByRole('link', { name: 'Crown of Sorrow', exact: true }),
@@ -3842,7 +3838,7 @@ test('dungeons and exotic missions expose seal, collection, full dungeon, and ar
   );
   await expect(
     page
-      .getByRole('navigation', { name: 'Exotic missions', exact: true })
+      .getByRole('group', { name: 'Exotic missions', exact: true })
       .getByRole('link', { name: 'Presage', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
 });
@@ -4612,7 +4608,7 @@ test('miscellaneous badges and seals navigate correctly, and Moments editions sh
   ).toHaveAttribute('aria-current', 'page');
   await expect(
     page
-      .getByRole('navigation', { name: 'Other seals', exact: true })
+      .getByRole('group', { name: 'Other seals', exact: true })
       .getByRole('link', { name: /Moments of Triumph/ }),
   ).toHaveAttribute('aria-current', 'page');
   await page.reload();
@@ -4772,7 +4768,7 @@ test('Lifetime is first in Other and exposes the current section tabs with neste
   await page.getByRole('button', { name: 'Other', exact: true }).click();
   await expect(
     page
-      .getByRole('navigation', { name: 'Other', exact: true })
+      .getByRole('group', { name: 'Other', exact: true })
       .getByRole('link')
       .first(),
   ).toHaveAttribute('href', '#/triumphs/lifetime');
@@ -4784,7 +4780,7 @@ test('Lifetime is first in Other and exposes the current section tabs with neste
   await expect(page.locator('thead')).toContainText('Second challenge');
   await expect(
     page
-      .getByRole('navigation', { name: 'Other', exact: true })
+      .getByRole('group', { name: 'Other', exact: true })
       .getByRole('link')
       .first(),
   ).toHaveAttribute('aria-current', 'page');
@@ -5113,6 +5109,8 @@ test('hidden members route shows tenure, linked platforms, ownership, and CSV ex
   await expect(
     page.getByRole('heading', { name: 'Test Clan members', exact: true }),
   ).toBeVisible();
+  // Both tables share one search field, including its icon.
+  await expect(page.locator('.table-tools .search .search-icon')).toBeVisible();
 });
 
 test('members sticky header rows stay aligned and the name divider continues through the body', async ({
@@ -5331,7 +5329,7 @@ test('seal overview in Other has clan member rows and active/legacy seal columns
   await ready(page);
   await expect(
     page
-      .getByRole('navigation', { name: 'Other', exact: true })
+      .getByRole('group', { name: 'Other', exact: true })
       .getByRole('link', { name: 'Seal overview', exact: true }),
   ).toBeVisible();
   await expect(

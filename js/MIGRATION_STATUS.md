@@ -4,14 +4,11 @@
 
 **Layout cleanup:**
 
-Goal: a clean base before layout changes (screen real estate, sizing) start. The 2026-12-01 pass merged duplicate CSS rules with no visual change (checked with `npm run layout:snapshot`), removed the home page's `.section-title` wrapper, and removed duplicate toolbar labels. Use the layout snapshot to confirm each step below changes nothing unintended.
+Goal: a clean base before layout changes (screen real estate, sizing) start. Use the layout snapshot (`npm run layout:snapshot` / `layout:compare`) to confirm each step changes nothing unintended. Done so far, with no visual change:
+- 2026-12-01: merged duplicate CSS rules; removed the home page's `.section-title` wrapper and duplicate toolbar labels.
+- 2026-12-01: one sidebar `<nav>` ("Pages") with each catalog group as a named `role="group"`; the table's leading header cells in one component (`TableLeadHeadings.vue`); the footer moved out of `<main>` into a shared `.page-column` so it is the page's footer landmark; the members heading's leftover `<div>` removed. Remaining components reviewed: no other unneeded wrappers.
 
-- Structure
-  - Sidebar: about ten `<nav>` landmarks, one per catalog group, inside an `<aside>` already labeled "Clan navigation". Use one `<nav>` around Overview and all groups. Tests find groups as named navigations (`getByRole('navigation', { name: 'Activities' })`) and need updating.
-  - `SealTable.vue` writes the "Guardian" and progress header cells twice, once per header-row layout.
-  - The footer is inside `<main>`, so it is not the page's footer landmark. Moving it out needs layout changes.
-  - `MembersPage` copies the page-heading markup instead of using `PageHeading`. Its inner `<div>` only matters in `PageHeading`, where `.seal-heading` is a flex row. Share the heading or drop the copy's wrapper.
-  - Not yet reviewed for hard-copied or unneeded wrappers: `ClanPicker`, `RecordDetails`, `GuardianDetails`, `CharacterDetails`, `CompletionDetails`, `SyncDetails`, `TooltipLayer`, `ViewTabs`, `PlayerAffiliations`, and the rest of `MembersPage`. Wrappers that matter elsewhere can stay.
+- The sidebar's `<nav>` is labeled "Pages". Consider a clearer name for what it lists, such as "Tables" or "Reports" ("Seals" is too narrow).
 - Semantics not yet reviewed: `<section>` for page headings (`<header>` may fit), the `tooltip-only` buttons with `tabindex="-1"`, the `role="grid"` table, `small`/`strong` used for styling, and members table cells.
 - Sizing and positioning dependencies (review so later layout work starts from one consistent approach):
   - Script-measured sizes fed back into CSS: `--group-header-height`, `--player-column-width`, `--header-height` (ResizeObserver). Sticky offsets depend on them; the empty table's group titles settle only after a late measurement.
@@ -75,7 +72,7 @@ Deferred polish and interaction design; these are not for immediate implementati
 - [ ] Shrink tooltips and review their information density. Keep them useful for quick inspection without obscuring large portions of the table.
   - [ ] Overall compactness can also be considered. For reference, the PHP version for Rivensbane seal and the current 27-member Anomaly clan fits with plenty of vertical margin and a small amount of horizontal margin on a full screen view. Someone might like more breathing room, but likely not at the cost of difficulty of use. So usability features like pinning some players or a compactness toggle could allow a view that is less compact.
   - [ ] Can also have a setting to show counts instead of checkmarks
-  - [ ] Sizes to revisit with that work, testing across window sizes: font sizes have no shared scale (about 7–12 px one-offs), the table scroller is capped at `65vh`, table header cells use `min-width: 108px` / `max-width: 160px` under automatic table layout, and `h1` uses `clamp()` with a phone override.
+  - [ ] Sizes to revisit with that work, testing across window sizes: font sizes have no shared scale (about 7–12 px one-offs), the table scroller is capped at `65vh`, table header cells use `min-width: 108px` / `max-width: 160px` under automatic table layout, and `h1` uses `clamp()` with a phone override. The search icon was set to 20 px after 22 px looked large beside the 12 px placeholder; decide icon and text sizes together.
 - [ ] Remove or redesign click-on-cell behavior. The current pinned detail panel is provisional. Possible actions include navigating to a player page or opening a modal with richer triumph/collectible details, such as relevant YouTube guides. Exact action, context, and content sources remain undecided. May depend on tap vs click.
 - [ ] Show guardian last login in tooltip?
 - [ ] Move or shrink headers? Main header can be shorter on desktop. Search and sort might or might not be collapsible or otherwise shrink out of the way. Left sidebar could show icons when collapsed, but site navigation needs to be figured out first.
@@ -88,6 +85,8 @@ Deferred polish and interaction design; these are not for immediate implementati
 - [ ] Fix tab order for header subcolumns to follow the parent column header?
 - [ ] Link back to the repo from the site
 - [ ] Add a credits page to the website
+- [ ] Consider how search within a table works. Is that just for player names or also triumph names, descriptions, objectives or other things?
+  - [ ] How does the main search bar interact with those kinds of things?
 
 ### Possible Additional Pages
 - [ ] Double check for any signs of season-by-season guardian rank history. Game might only show immediate past season to the player themself. Or it could be a feature only for a logged-in player.

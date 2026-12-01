@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { plural } from './format';
 import RecordDetails from './RecordDetails.vue';
+import SearchField from './SearchField.vue';
 import SealTable from './SealTable.vue';
 import type { Seal } from './types';
 import { useTracker } from './useTracker';
@@ -49,24 +50,11 @@ const badgeClasses = computed(
     {{ viewDescription }}
   </p>
   <div class="table-tools">
-    <label class="search control-field"
-      ><svg
-        class="search-icon"
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-      >
-        <circle cx="10.5" cy="10.5" r="6.5" />
-        <path d="m15.5 15.5 5 5" /></svg
-      ><input
-        v-model="search"
-        aria-label="Search guardians"
-        placeholder="Search guardians…"
-        type="search" /></label
-    ><label class="select-control control-field"
+    <SearchField
+      v-model="search"
+      label="Search guardians"
+      subject="players"
+    /><label class="select-control control-field"
       ><select v-model="filter" aria-label="Filter progress">
         <option value="all">All guardians</option>
         <option v-if="!metricView" value="incomplete">

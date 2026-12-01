@@ -257,75 +257,79 @@ function toggleSection(category: string) {
               : 'Check the connection notice'
         }}
       </p>
-      <a href="#/" class="nav-home" :class="{ active: isHome }"
-        >Overview <span>↗</span></a
-      >
-      <div
-        v-for="group in catalogGroups"
-        :key="group.name"
-        class="sidebar-section"
-      >
-        <button
-          class="eyebrow section-toggle"
-          :aria-expanded="openSections.includes(group.category)"
-          :aria-controls="group.id"
-          @click="toggleSection(group.category)"
+      <nav class="sidebar-pages" aria-label="Pages">
+        <a href="#/" class="nav-home" :class="{ active: isHome }"
+          >Overview <span>↗</span></a
         >
-          <span>{{ group.name }}</span
-          ><svg
-            viewBox="0 0 20 20"
-            aria-hidden="true"
-            :class="{ expanded: openSections.includes(group.category) }"
+        <div
+          v-for="group in catalogGroups"
+          :key="group.name"
+          class="sidebar-section"
+        >
+          <button
+            :id="`${group.id}-toggle`"
+            class="eyebrow section-toggle"
+            :aria-expanded="openSections.includes(group.category)"
+            :aria-controls="group.id"
+            @click="toggleSection(group.category)"
           >
-            <path
-              d="m7 4 6 6-6 6"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-        </button>
-        <nav
-          v-show="openSections.includes(group.category)"
-          :id="group.id"
-          class="seal-nav"
-          :aria-label="group.name"
-        >
-          <a
-            v-for="page in group.pages"
-            :key="page.id"
-            :href="`#/${pageMode(page)}/${page.id}`"
-            :class="{
-              active: routeId === page.id || groupedPage?.id === page.id,
-            }"
-            :aria-current="
-              routeId === page.id || groupedPage?.id === page.id
-                ? 'page'
-                : undefined
-            "
-            ><span
-              >{{ page.name
-              }}<small v-if="sealsById[page.id]?.legacy" class="legacy-label"
-                >Legacy</small
-              ></span
+            <span>{{ group.name }}</span
             ><svg
-              class="nav-chevron"
-              aria-hidden="true"
               viewBox="0 0 20 20"
-              fill="none"
+              aria-hidden="true"
+              :class="{ expanded: openSections.includes(group.category) }"
             >
               <path
                 d="m7 4 6 6-6 6"
+                fill="none"
                 stroke="currentColor"
-                stroke-width="2"
+                stroke-width="1.6"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-              /></svg
-          ></a>
-        </nav>
-      </div>
+              />
+            </svg>
+          </button>
+          <div
+            v-show="openSections.includes(group.category)"
+            :id="group.id"
+            class="seal-nav"
+            role="group"
+            :aria-labelledby="`${group.id}-toggle`"
+          >
+            <a
+              v-for="page in group.pages"
+              :key="page.id"
+              :href="`#/${pageMode(page)}/${page.id}`"
+              :class="{
+                active: routeId === page.id || groupedPage?.id === page.id,
+              }"
+              :aria-current="
+                routeId === page.id || groupedPage?.id === page.id
+                  ? 'page'
+                  : undefined
+              "
+              ><span
+                >{{ page.name
+                }}<small v-if="sealsById[page.id]?.legacy" class="legacy-label"
+                  >Legacy</small
+                ></span
+              ><svg
+                class="nav-chevron"
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="none"
+              >
+                <path
+                  d="m7 4 6 6-6 6"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+            ></a>
+          </div>
+        </div>
+      </nav>
       <div class="sidebar-bottom">
         <span class="small">Stored in this browser</span
         ><button class="text-button" :disabled="busy" @click="clearCache">
